@@ -61,6 +61,10 @@ let telegramAvatarLoadPromise = null;
 let promoQuoteTimer = 0;
 let promoQuoteSequence = 0;
 let remoteOrdersLoading = false;
+let idPanelLicense = null;
+let idPanelLoading = false;
+let idPanelError = "";
+let idPanelGeneration = 0;
 let activityLoading = false;
 let moscowRefreshTimer = 0;
 let activityCountdownTimer = 0;
@@ -201,6 +205,9 @@ async function logoutBrowserSession(button) {
     });
     if (!response.ok) throw new Error("Не удалось выйти. Попробуйте ещё раз.");
     cancelBotLogin();
+    idPanelGeneration += 1;
+    idPanelLicense = null;
+    idPanelError = "";
     setApiAccessToken("");
     writeSessionJSON(CHECKOUT_DRAFT_KEY, null);
     state.apiOrders = null;
@@ -1341,6 +1348,7 @@ function navigate(route, options = {}) {
   syncBrowserRoute(route, urlMode);
   render();
   if (route === "orders" || route === "profile") loadRemoteOrders();
+  if (route === "profile") void loadIdPanelLicense();
   if (route === "raffle") loadActivity();
   if (!preserveScroll) scrollPageToTop();
 }
@@ -2570,6 +2578,50 @@ function renderHeaderProfile() {
   image.src = profile.photoUrl;
 }
 
+function renderIdPanelCard() {
+  const license = getTelegramUser().isAuthenticated ? idPanelLicense : null;
+  const miniApp = Boolean(tg?.initData);
+  const expiry = license?.expires_at ? new Date(license.expires_at * 1000).toLocaleString("ru-RU", { timeZone: "Europe/Moscow", dateStyle: "long", timeStyle: "short" }) : "";
+  const label = license?.revoked ? "Отозван" : license?.active ? "Активна" : license?.key ? "Истекла" : "Нет подписки";
+  return `<section class="glass-card id-panel-card" aria-labelledby="idPanelTitle">
+    <div class="id-panel-heading"><div><p class="eyebrow">Приложение</p><h2 id="idPanelTitle">ID Панель</h2></div><span class="id-panel-badge ${license?.active ? "is-active" : ""}">${label}</span></div>
+    <p class="muted">Один ключ для вашего Telegram-аккаунта. Продление сохраняет ключ.</p>
+    ${license?.key ? `<div class="id-panel-key"><code>${escapeHTML(license.key)}</code><button type="button" class="ghost-button" data-idp-copy>Скопировать</button></div><p class="muted">До ${escapeHTML(expiry)} МСК</p>` : `<p class="muted">${idPanelLoading ? "Загружаем подписку…" : "После подтверждения оплаты ключ появится здесь и придёт в нашем боте."}</p>`}
+    ${idPanelError ? `<p class="id-panel-error" role="status">${escapeHTML(idPanelError)}</p>` : ""}
+    ${!miniApp ? `<div class="id-panel-plans"><button type="button" data-idp-plan="week"><span>7 дней</span><strong>750 ₽</strong></button><button type="button" data-idp-plan="month"><span>30 дней</span><strong>2 000 ₽</strong></button></div><small class="muted">Разовая покупка срока, без автоматических списаний. Комиссия способа оплаты показывается платёжной системой.</small>` : `<p class="muted">Здесь доступны ваш ключ, срок доступа и активация кода.</p>`}
+    <form class="id-panel-redeem" id="idPanelRedeem"><label for="idPanelCode">Одноразовый код</label><div><input class="field-control" id="idPanelCode" name="code" maxlength="80" autocomplete="off" placeholder="IDPV-…" required><button type="submit" class="secondary-button">Активировать</button></div></form>
+    <button type="button" class="ghost-button" data-idp-refresh>Обновить статус</button>
+  </section>`;
+}
+
+async function loadIdPanelLicense() {
+  if (idPanelLoading || (!tg?.initData && !apiAccessToken) || LOCAL_PREVIEW_MODE) return;
+  idPanelLoading = true;
+  const generation = idPanelGeneration;
+  try {
+    const response = await apiRequest("/api/licenses/me", { cache: "no-store" });
+    const data = await response.json();
+    if (!response.ok || !data.ok) throw new Error(data.error || "Не удалось загрузить подписку");
+    if (generation === idPanelGeneration) { idPanelLicense = data.license; idPanelError = ""; }
+  } catch (error) { if (generation === idPanelGeneration) idPanelError = error.message || "Подписка временно недоступна"; }
+  finally { idPanelLoading = false; if (state.route === "profile") render(); }
+}
+
+async function purchaseIdPanel(plan, button) {
+  if (LOCAL_PREVIEW_MODE) { showToast("Предпросмотр: оплата отключена"); return; }
+  if (!apiAccessToken && !tg?.initData) { await openBotLogin(); return; }
+  if (tg?.initData) return;
+  button.disabled = true;
+  try {
+    const response = await apiRequest("/api/licenses/purchase", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ plan }) });
+    const data = await response.json();
+    if (!response.ok || !data.ok) throw new Error(data.error || "Не удалось создать оплату");
+    const payment = new URL(data.payment_url);
+    if (payment.protocol !== "https:" || payment.hostname !== "pay.platega.io" || payment.username || payment.password || (payment.port && payment.port !== "443")) throw new Error("Некорректная ссылка оплаты");
+    window.location.assign(payment.href);
+  } catch (error) { showToast(error.message); button.disabled = false; }
+}
+
 function renderProfile() {
   const user = getTelegramUser();
   const profileAvatar = `
@@ -2622,6 +2674,7 @@ function renderProfile() {
           </div>
         `}
       </div>
+      ${renderIdPanelCard()}
       <div class="stats-grid">
         <div class="glass-card stat-card stat-card-bonus">
           <span class="stat-icon">${icon("badge-ruble")}</span>
@@ -3785,6 +3838,7 @@ async function loadRemoteReviews() {
 }
 
 async function loadRemoteOrders() {
+  if (state.route === "profile") void loadIdPanelLicense();
   if (!API_BASE_URL || remoteOrdersLoading || (!tg?.initData && !apiAccessToken)) return;
   remoteOrdersLoading = true;
   try {
@@ -3962,6 +4016,17 @@ function startDelayedReactionClaim(url, button) {
 }
 
 document.addEventListener("click", (event) => {
+  const idpPlan = event.target.closest("[data-idp-plan]");
+  if (idpPlan) { void purchaseIdPanel(idpPlan.dataset.idpPlan, idpPlan); return; }
+  if (event.target.closest("[data-idp-refresh]")) {
+    if (!apiAccessToken && !tg?.initData && !LOCAL_PREVIEW_MODE) void openBotLogin();
+    else void loadIdPanelLicense();
+    return;
+  }
+  if (event.target.closest("[data-idp-copy]")) {
+    if (idPanelLicense?.key) void navigator.clipboard.writeText(idPanelLicense.key).then(() => showToast("Ключ скопирован")).catch(() => showToast("Не удалось скопировать ключ"));
+    return;
+  }
   const themeButton = event.target.closest("[data-theme-cycle], [data-theme-toggle]");
   if (themeButton) {
     setTheme(getNextTheme());
@@ -4448,6 +4513,7 @@ async function refreshActivityAfterReturn() {
 }
 
 document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && state.route === "profile") void loadIdPanelLicense();
   syncActivityTaskCountdown();
   if (!document.hidden) void pollBotLogin();
   if (!document.hidden) void refreshActivityAfterReturn();
@@ -4460,4 +4526,20 @@ tg?.onEvent?.("activated", () => void refreshActivityAfterReturn());
 window.addEventListener?.("pagehide", saveNavigationSession);
 window.addEventListener?.("popstate", (event) => {
   applyRouteFromLocation(event.state);
+});
+
+document.addEventListener("submit", async (event) => {
+  if (event.target.id !== "idPanelRedeem") return;
+  event.preventDefault();
+  if (LOCAL_PREVIEW_MODE) { showToast("Предпросмотр: активация отключена"); return; }
+  if (!apiAccessToken && !tg?.initData) { await openBotLogin(); return; }
+  const form = event.target;
+  const button = form.querySelector("button");
+  button.disabled = true;
+  try {
+    const response = await apiRequest("/api/licenses/redeem", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: form.elements.code.value.trim() }) });
+    const data = await response.json();
+    if (!response.ok || !data.ok) throw new Error(data.error || "Код не активирован");
+    idPanelLicense = data.license; idPanelError = ""; render(); showToast("Срок доступа добавлен");
+  } catch (error) { showToast(error.message); button.disabled = false; }
 });

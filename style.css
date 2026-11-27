@@ -18625,3 +18625,51 @@ html[data-theme="dark"] .bottom-nav .nav-liquid-indicator::before {
 .bot-login-modal { border: 0; background-image: none; }
 html[data-theme="dark"] .bot-login-modal { background: #242426; }
 html[data-theme="light"] .bot-login-modal { background: #fff; }
+
+/* v396: remove the v392-v394 game palette; original neutral surfaces apply again. */
+
+/* v397: ID Panel subscriptions follow the existing iOS-style profile surfaces. */
+.id-panel-card { display: grid; gap: 14px; padding: 20px; margin: 0 0 18px; border: 0; border-radius: 28px; }
+html[data-theme="dark"] .id-panel-card { background: #1c1c1e !important; background-image: none !important; }
+html[data-theme="light"] .id-panel-card { background: #fff !important; background-image: none !important; }
+.id-panel-card p, .id-panel-card h2 { margin: 0; }
+.id-panel-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.id-panel-heading h2 { font-size: 23px; }
+.id-panel-heading .eyebrow { margin-bottom: 4px; }
+.id-panel-badge { flex-shrink: 0; font-size: 12px; padding: 7px 10px; border-radius: 999px; background: rgba(142,142,147,.15); color: var(--muted); }
+.id-panel-badge.is-active { background: rgba(48,209,88,.14); color: #30b650; }
+.id-panel-key { display: grid; gap: 8px; padding: 13px; border-radius: 18px; background: rgba(142,142,147,.1); }
+.id-panel-key code { overflow-wrap: anywhere; font-size: 13px; line-height: 1.6; color: var(--text); user-select: all; }
+.id-panel-key button { justify-self: start; }
+.id-panel-plans { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.id-panel-plans button { display: grid; gap: 8px; padding: 16px 12px; border-radius: 22px; border: 0; background: rgba(0,122,255,.12); color: var(--text); text-align: left; cursor: pointer; font: inherit; }
+.id-panel-plans strong { font-size: 24px; color: #008aff; }
+.id-panel-plans button:disabled { opacity: .5; cursor: wait; }
+.id-panel-redeem { display: grid; gap: 8px; }
+.id-panel-redeem label { font-size: 13px; color: var(--muted); }
+.id-panel-redeem > div { display: flex; gap: 8px; }
+.id-panel-redeem input { min-width: 0; flex: 1; }
+.id-panel-redeem button { flex-shrink: 0; padding: 10px 14px; border-radius: 999px; }
+.id-panel-error { color: #ff6961; font-size: 13px; }
+@media(max-width:360px) { .id-panel-redeem > div { flex-direction: column; } }
+
+/* v395: center the padded STANDOFF mark explicitly, without changing its scale. */
+#app .order-flow .selected-game-card .project-logo.project-blue {
+  position: relative;
+  display: block;
+  flex-shrink: 0;
+}
+
+#app .order-flow .selected-game-card .project-logo.project-blue img {
+  position: absolute;
+  top: calc(50% + 2px);
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* 112px * 1.2; compensate the right inset so the watermark keeps its center. */
+#app .order-flow .selected-game-card:has(.project-logo.project-blue)::after {
+  width: 134.4px;
+  height: 134.4px;
+  right: 12.8px;
+}
