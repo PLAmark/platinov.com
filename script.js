@@ -4,6 +4,7 @@ const API_BASE_URL = "https://api.platinov.com";
 const REVIEWS_API_BASE_URL = API_BASE_URL;
 let SUPPORT_URL = "https://t.me/PlatinovSupport";
 const TELEGRAM_AUTH_URL = "https://t.me/PlatinovBot?startapp=profile";
+const ADB_DOWNLOAD_URL = "https://t.me/PlatinovBot?start=adb_download";
 let SELL_MANAGER_URL = SUPPORT_URL;
 let SELL_BOT_URL = "https://t.me/PlatinovSellBot";
 let REVIEWS_TELEGRAM_URL = "https://t.me/+TZeEFqDDYyhkOTEy";
@@ -186,9 +187,10 @@ async function restoreSavedBrowserSession() {
     await refreshBrowserSession();
     void hydrateTelegramAvatar();
     if (state.route === "buy") updatePrice();
-    if (state.route === "profile") render();
+    if (["profile", "adb"].includes(state.route)) render();
     if (state.route === "orders" || state.route === "profile") await loadRemoteOrders();
-    if (state.route === "profile") render();
+    if (state.route === "adb") await loadIdPanelLicense();
+    if (["profile", "adb"].includes(state.route)) render();
     if (state.route === "raffle") await loadActivity();
   } catch (error) {
     if (!(error instanceof BrowserLoginRequired)) console.warn("Browser session restore failed", error);
@@ -484,12 +486,14 @@ const RESTORABLE_ROUTES = new Set([
   "raffle",
   "support",
   "profile",
+  "adb",
   "info"
 ]);
 
 const PUBLIC_ROUTE_PATHS = Object.freeze({
   home: "/",
   profile: "/profile",
+  adb: "/adb",
   orders: "/orders",
   reviews: "/reviews",
   support: "/support",
@@ -516,6 +520,7 @@ const PUBLIC_PATH_ROUTES = new Map(
 const ROUTE_TITLES = Object.freeze({
   home: "PLATINOV SHOP",
   profile: "Профиль — PLATINOV SHOP",
+  adb: "ADB BLACK RUSSIA — PLATINOV SHOP",
   orders: "Заказы — PLATINOV SHOP",
   reviews: "Отзывы — PLATINOV SHOP",
   support: "Поддержка — PLATINOV SHOP",
@@ -896,6 +901,7 @@ function applyRouteFromLocation(historyState = null) {
   updateRouteTitle(route);
   render();
   if (route === "orders" || route === "profile") loadRemoteOrders();
+  if (route === "adb") void loadIdPanelLicense();
   if (route === "raffle") loadActivity();
   window.scrollTo({ top: 0, behavior: "auto" });
 }
@@ -1274,7 +1280,7 @@ let bottomNavSettleTimer = 0;
 let bottomNavFlowFrame = 0;
 
 function setActiveNav(route) {
-  const mainRoute = ["home", "reviews", "raffle", "support", "profile"].includes(route)
+  const mainRoute = route === "adb" ? "profile" : ["home", "reviews", "raffle", "support", "profile"].includes(route)
     ? route
     : "";
   const bottomNav = document.querySelector(".bottom-nav");
@@ -1348,7 +1354,7 @@ function navigate(route, options = {}) {
   syncBrowserRoute(route, urlMode);
   render();
   if (route === "orders" || route === "profile") loadRemoteOrders();
-  if (route === "profile") void loadIdPanelLicense();
+  if (["profile", "adb"].includes(route)) void loadIdPanelLicense();
   if (route === "raffle") loadActivity();
   if (!preserveScroll) scrollPageToTop();
 }
@@ -2578,20 +2584,51 @@ function renderHeaderProfile() {
   image.src = profile.photoUrl;
 }
 
+function remainingIdPanelTime(license) {
+  if (!license?.active || !license.expires_at) return "";
+  const seconds = Math.max(0, Math.floor(license.expires_at - Date.now() / 1000));
+  if (!seconds) return "Срок подписки истёк";
+  const days = Math.floor(seconds / 86400);
+  const hours = Math.floor(seconds % 86400 / 3600);
+  const minutes = Math.floor(seconds % 3600 / 60);
+  return `Осталось: ${days ? `${days} д. ${hours} ч.` : hours ? `${hours} ч. ${minutes} мин.` : minutes ? `${minutes} мин.` : "менее минуты"}`;
+}
+
 function renderIdPanelCard() {
   const license = getTelegramUser().isAuthenticated ? idPanelLicense : null;
   const miniApp = Boolean(tg?.initData);
   const expiry = license?.expires_at ? new Date(license.expires_at * 1000).toLocaleString("ru-RU", { timeZone: "Europe/Moscow", dateStyle: "long", timeStyle: "short" }) : "";
-  const label = license?.revoked ? "Отозван" : license?.active ? "Активна" : license?.key ? "Истекла" : "Нет подписки";
-  return `<section class="glass-card id-panel-card" aria-labelledby="idPanelTitle">
-    <div class="id-panel-heading"><div><p class="eyebrow">Приложение</p><h2 id="idPanelTitle">ID Панель</h2></div><span class="id-panel-badge ${license?.active ? "is-active" : ""}">${label}</span></div>
-    <p class="muted">Один ключ для вашего Telegram-аккаунта. Продление сохраняет ключ.</p>
-    ${license?.key ? `<div class="id-panel-key"><code>${escapeHTML(license.key)}</code><button type="button" class="ghost-button" data-idp-copy>Скопировать</button></div><p class="muted">До ${escapeHTML(expiry)} МСК</p>` : `<p class="muted">${idPanelLoading ? "Загружаем подписку…" : "После подтверждения оплаты ключ появится здесь и придёт в нашем боте."}</p>`}
-    ${idPanelError ? `<p class="id-panel-error" role="status">${escapeHTML(idPanelError)}</p>` : ""}
-    ${!miniApp ? `<div class="id-panel-plans"><button type="button" data-idp-plan="week"><span>7 дней</span><strong>750 ₽</strong></button><button type="button" data-idp-plan="month"><span>30 дней</span><strong>2 000 ₽</strong></button></div><small class="muted">Разовая покупка срока, без автоматических списаний. Комиссия способа оплаты показывается платёжной системой.</small>` : `<p class="muted">Здесь доступны ваш ключ, срок доступа и активация кода.</p>`}
-    <form class="id-panel-redeem" id="idPanelRedeem"><label for="idPanelCode">Одноразовый код</label><div><input class="field-control" id="idPanelCode" name="code" maxlength="80" autocomplete="off" placeholder="IDPV-…" required><button type="submit" class="secondary-button">Активировать</button></div></form>
-    <button type="button" class="ghost-button" data-idp-refresh>Обновить статус</button>
+  const label = license?.revoked ? "Доступ отозван" : license?.active ? remainingIdPanelTime(license) : license?.key ? "Подписка истекла" : idPanelLoading ? "Загрузка…" : "Нет подписки";
+  const purchaseAction = license?.active ? "Продлить" : "Купить";
+  return `<div class="id-panel-card">
+    <section class="id-panel-access" aria-labelledby="idPanelTitle">
+      <div class="id-panel-heading"><div class="id-panel-access-copy"><h2 id="idPanelTitle" ${license?.active && !license?.revoked ? 'data-idp-remaining' : ""}>${escapeHTML(label)}</h2>${expiry ? `<p class="muted id-panel-expiry">До ${escapeHTML(expiry)} МСК</p>` : ""}</div>${license?.key || idPanelError ? `<button type="button" class="ghost-button id-panel-refresh" data-idp-refresh aria-label="Обновить статус">↻</button>` : ""}</div>
+      ${license?.key ? `<div class="id-panel-key"><div><span class="muted">Ключ</span><code>${escapeHTML(license.key)}</code></div><button type="button" class="ghost-button" data-idp-copy aria-label="Скопировать ключ">${icon("copy")}</button></div>` : ""}
+      ${idPanelError ? `<p class="id-panel-error" role="status">${escapeHTML(idPanelError)}</p>` : ""}
+    </section>
+    <section class="id-panel-purchase" aria-labelledby="idPanelPurchaseTitle"><h2 id="idPanelPurchaseTitle">${license?.active ? "Продление" : "Подписка"}</h2>
+      ${!miniApp ? `<div class="id-panel-plans"><button type="button" data-idp-plan="week" aria-label="${purchaseAction} доступ на 7 дней за 750 рублей"><span class="id-panel-plan-copy"><span>7 дней</span><strong>750 ₽</strong></span><span class="id-panel-plan-action">${purchaseAction} ${icon("chevron-right")}</span></button><button type="button" data-idp-plan="month" aria-label="${purchaseAction} доступ на 30 дней за 2000 рублей"><span class="id-panel-plan-copy"><span>30 дней</span><strong>2 000 ₽</strong></span><span class="id-panel-plan-action">${purchaseAction} ${icon("chevron-right")}</span></button></div><small class="muted">Без автопродления</small>` : `<p class="muted id-panel-miniapp-note">Покупка доступна на сайте.</p>`}
+    </section>
+    <div class="id-panel-extra"><a class="ghost-button id-panel-download" href="${ADB_DOWNLOAD_URL}" target="_blank" rel="noopener noreferrer" data-adb-download><span>Скачать ADB</span>${icon("arrow-down")}</a><button type="button" class="ghost-button id-panel-features" data-adb-features><span>Возможности</span>${icon("chevron-right")}</button>
+      <details class="id-panel-code"><summary><span>Активировать код</span>${icon("chevron-right")}</summary><form class="id-panel-redeem" id="idPanelRedeem"><div><input class="field-control" id="idPanelCode" name="code" maxlength="80" autocomplete="off" placeholder="Код активации" aria-label="Код активации" required><button type="submit" class="secondary-button">Активировать</button></div></form></details>
+    </div>
+  </div>`;
+}
+
+function renderAdb() {
+  return `<section class="screen adb-screen">
+    <header class="adb-header"><img src="${siteAsset("adb-logo-transparent.png")}" alt="" width="120" height="72"><h1>ADB BLACK RUSSIA</h1></header>
+    ${renderIdPanelCard()}
   </section>`;
+}
+
+function openAdbFeatures() {
+  modalRoot.innerHTML = `<div class="modal-backdrop" data-close-modal>
+    <section class="modal-sheet adb-features" role="dialog" aria-modal="true" aria-labelledby="adbFeaturesTitle">
+      <div class="modal-head"><h2 id="adbFeaturesTitle">Возможности</h2><button class="close-button" type="button" data-close-modal aria-label="Закрыть">${icon("x")}</button></div>
+      <ul><li>Просмотр Android ID, SSAID и сервисных ID из локального кэша.</li><li>Смена SSAID приложения и системного Android ID.</li><li>Резервная копия и восстановление ID.</li></ul>
+      <p class="muted">Для изменений — root или root-модуль, для проверки доступа — интернет. Смена SSAID перезапускает Android.</p>
+    </section></div>`;
 }
 
 async function loadIdPanelLicense() {
@@ -2604,7 +2641,7 @@ async function loadIdPanelLicense() {
     if (!response.ok || !data.ok) throw new Error(data.error || "Не удалось загрузить подписку");
     if (generation === idPanelGeneration) { idPanelLicense = data.license; idPanelError = ""; }
   } catch (error) { if (generation === idPanelGeneration) idPanelError = error.message || "Подписка временно недоступна"; }
-  finally { idPanelLoading = false; if (state.route === "profile") render(); }
+  finally { idPanelLoading = false; if (["profile", "adb"].includes(state.route)) render(); }
 }
 
 async function purchaseIdPanel(plan, button) {
@@ -2674,7 +2711,11 @@ function renderProfile() {
           </div>
         `}
       </div>
-      ${renderIdPanelCard()}
+      <button class="select-card adb-profile-link" type="button" data-route="adb">
+        <img src="${siteAsset("adb-logo-transparent.png")}" alt="" width="76" height="46">
+        <span class="select-copy"><strong>ADB BLACK RUSSIA</strong><small>Подписка и ключ</small></span>
+        <span class="select-chevron">${icon("chevron-right")}</span>
+      </button>
       <div class="stats-grid">
         <div class="glass-card stat-card stat-card-bonus">
           <span class="stat-icon">${icon("badge-ruble")}</span>
@@ -3215,6 +3256,7 @@ function render() {
     raffle: renderRaffle,
     support: renderSupport,
     profile: renderProfile,
+    adb: renderAdb,
     info: renderInfo
   };
   const renderer = renderers[state.route] || renderHome;
@@ -4016,6 +4058,13 @@ function startDelayedReactionClaim(url, button) {
 }
 
 document.addEventListener("click", (event) => {
+  if (event.target.closest("[data-adb-download]") && tg?.initData && typeof tg.openTelegramLink === "function") {
+    event.preventDefault();
+    tg.openTelegramLink(ADB_DOWNLOAD_URL);
+    haptic();
+    return;
+  }
+  if (event.target.closest("[data-adb-features]")) { openAdbFeatures(); haptic(); return; }
   const idpPlan = event.target.closest("[data-idp-plan]");
   if (idpPlan) { void purchaseIdPanel(idpPlan.dataset.idpPlan, idpPlan); return; }
   if (event.target.closest("[data-idp-refresh]")) {
@@ -4351,6 +4400,7 @@ modalRoot.addEventListener("click", (event) => {
     if (checkoutRequested && form) void submitPurchase(form);
     else {
       render();
+      if (state.route === "adb") void loadIdPanelLicense();
       if (state.route === "profile") void loadRemoteOrders().then(() => {
         if (state.route === "profile") render();
       });
@@ -4491,6 +4541,7 @@ reportReferralVisit();
 hydrateTelegramAvatar();
 loadRemoteReviews();
 if (state.route === "orders") loadRemoteOrders();
+if (state.route === "adb") void loadIdPanelLicense();
 if (state.route === "raffle") {
   const activityPromise = loadActivity();
   if (shouldOpenGiveawayInfoOnLaunch) {
@@ -4513,11 +4564,16 @@ async function refreshActivityAfterReturn() {
 }
 
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && state.route === "profile") void loadIdPanelLicense();
+  if (!document.hidden && ["profile", "adb"].includes(state.route)) void loadIdPanelLicense();
   syncActivityTaskCountdown();
   if (!document.hidden) void pollBotLogin();
   if (!document.hidden) void refreshActivityAfterReturn();
 });
+window.setInterval(() => {
+  if (state.route !== "adb" || document.hidden) return;
+  const remaining = document.querySelector("[data-idp-remaining]");
+  if (remaining) remaining.textContent = remainingIdPanelTime(idPanelLicense);
+}, 60000);
 window.addEventListener?.("focus", () => void refreshActivityAfterReturn());
 window.addEventListener?.("focus", () => void pollBotLogin());
 window.addEventListener?.("pageshow", () => void refreshActivityAfterReturn());

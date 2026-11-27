@@ -18628,30 +18628,70 @@ html[data-theme="light"] .bot-login-modal { background: #fff; }
 
 /* v396: remove the v392-v394 game palette; original neutral surfaces apply again. */
 
-/* v397: ID Panel subscriptions follow the existing iOS-style profile surfaces. */
-.id-panel-card { display: grid; gap: 14px; padding: 20px; margin: 0 0 18px; border: 0; border-radius: 28px; }
-html[data-theme="dark"] .id-panel-card { background: #1c1c1e !important; background-image: none !important; }
-html[data-theme="light"] .id-panel-card { background: #fff !important; background-image: none !important; }
-.id-panel-card p, .id-panel-card h2 { margin: 0; }
-.id-panel-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.id-panel-heading h2 { font-size: 23px; }
-.id-panel-heading .eyebrow { margin-bottom: 4px; }
-.id-panel-badge { flex-shrink: 0; font-size: 12px; padding: 7px 10px; border-radius: 999px; background: rgba(142,142,147,.15); color: var(--muted); }
-.id-panel-badge.is-active { background: rgba(48,209,88,.14); color: #30b650; }
-.id-panel-key { display: grid; gap: 8px; padding: 13px; border-radius: 18px; background: rgba(142,142,147,.1); }
-.id-panel-key code { overflow-wrap: anywhere; font-size: 13px; line-height: 1.6; color: var(--text); user-select: all; }
-.id-panel-key button { justify-self: start; }
-.id-panel-plans { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
-.id-panel-plans button { display: grid; gap: 8px; padding: 16px 12px; border-radius: 22px; border: 0; background: rgba(0,122,255,.12); color: var(--text); text-align: left; cursor: pointer; font: inherit; }
-.id-panel-plans strong { font-size: 24px; color: #008aff; }
-.id-panel-plans button:disabled { opacity: .5; cursor: wait; }
-.id-panel-redeem { display: grid; gap: 8px; }
-.id-panel-redeem label { font-size: 13px; color: var(--muted); }
-.id-panel-redeem > div { display: flex; gap: 8px; }
-.id-panel-redeem input { min-width: 0; flex: 1; }
-.id-panel-redeem button { flex-shrink: 0; padding: 10px 14px; border-radius: 999px; }
-.id-panel-error { color: #ff6961; font-size: 13px; }
-@media(max-width:360px) { .id-panel-redeem > div { flex-direction: column; } }
+/* v399: simple subscription block, no decorative framing or eyebrow. */
+#app .adb-profile-link { display: grid; grid-template-columns: 76px minmax(0,1fr) 22px; align-items: center; gap: 12px; width: 100%; min-height: 78px; margin: 18px 0; padding: 12px 16px; border: 0 !important; border-radius: 26px; box-shadow: none !important; text-align: left; }
+.adb-profile-link img, .adb-header img { display: block; object-fit: contain; border-radius: 0; background: transparent; }
+.adb-profile-link .select-copy { min-width: 0; }
+.adb-profile-link .select-copy strong { font-size: 16px; white-space: normal; }
+.adb-profile-link .select-copy small { font-size: 13px; color: var(--muted); }
+html[data-theme="dark"] .adb-profile-link { background: #1c1c1e !important; color: #f2f2f7 !important; }
+html[data-theme="light"] .adb-profile-link { background: #fff !important; color: #111 !important; }
+/* v403: ADB uses compact iOS-style inset groups, not cards inside cards. */
+#app .adb-screen { width: min(100%, 520px); margin: 0 auto; padding: 12px 0 24px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+#app .adb-header { display: grid; justify-items: center; gap: 8px; margin: 0 0 24px; }
+#app .adb-header h1 { margin: 0; font-family: inherit; font-size: 21px; font-weight: 600; line-height: 1.25; letter-spacing: -.035em; text-align: center; }
+#app .adb-header img { width: 120px; height: 72px; }
+#app .adb-screen .id-panel-card { display: grid; gap: 22px; margin: 0; padding: 0; border: 0 !important; border-radius: 0; background: transparent !important; box-shadow: none !important; }
+#app .adb-screen .id-panel-card::before, #app .adb-screen .id-panel-card::after { content: none !important; }
+#app .adb-screen :is(.id-panel-access, .id-panel-plans, .id-panel-extra) { min-width: 0; overflow: hidden; border-radius: 18px; background: #1c1c1e; }
+html[data-theme="light"] #app .adb-screen :is(.id-panel-access, .id-panel-plans, .id-panel-extra) { background: #fff; }
+#app .adb-screen :is(p, h2) { margin: 0; }
+#app .adb-screen .id-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 56px; padding: 12px 16px; }
+#app .adb-screen .id-panel-access-copy { min-width: 0; display: grid; gap: 4px; }
+#app .adb-screen .id-panel-heading h2 { font-size: 16px; font-weight: 600; line-height: 1.35; }
+#app .adb-screen .id-panel-expiry { font-size: 12px; line-height: 1.45; }
+#app .adb-screen .id-panel-refresh { flex-shrink: 0; width: 44px; min-height: 44px; margin-right: -10px; padding: 0; border-radius: 10px; background: transparent !important; color: var(--muted); font: 24px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+#app .adb-screen .id-panel-key { display: flex; align-items: center; gap: 10px; margin-left: 16px; padding: 12px 6px 12px 0; border-top: .5px solid rgba(142,142,147,.24); }
+#app .adb-screen .id-panel-key > div { display: grid; gap: 5px; flex: 1; min-width: 0; }
+#app .adb-screen .id-panel-key span { font-size: 12px; }
+#app .adb-screen .id-panel-key code { overflow-wrap: anywhere; font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; font-size: 12px; line-height: 1.6; color: var(--text); user-select: all; }
+#app .adb-screen .id-panel-key button { flex-shrink: 0; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 10px; background: transparent !important; color: #0a84ff; }
+#app .adb-screen .id-panel-key .ui-icon { width: 20px; height: 20px; }
+#app .adb-screen .id-panel-purchase { display: grid; gap: 8px; }
+#app .adb-screen .id-panel-purchase h2 { padding: 0 16px; color: var(--muted); font-size: 13px; line-height: 1.35; font-weight: 400; }
+#app .adb-screen .id-panel-purchase small { padding: 0 16px; color: var(--muted); font-size: 12px; line-height: 1.4; }
+#app .adb-screen .id-panel-plans { display: grid; gap: 0; }
+#app .adb-screen .id-panel-plans button { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 68px; padding: 12px 16px; border: 0; border-radius: 0; background: transparent; color: var(--text); text-align: left; font: inherit; cursor: pointer; transition: background-color 120ms ease; }
+#app .adb-screen .id-panel-plans button + button::before, #app .adb-screen .id-panel-extra > * + *::before { content: ""; position: absolute; top: 0; right: 0; left: 16px; height: .5px; background: rgba(142,142,147,.24); }
+#app .adb-screen .id-panel-plan-copy { display: grid; gap: 2px; min-width: 0; font-size: 16px; line-height: 1.35; }
+#app .adb-screen .id-panel-plan-copy strong { color: var(--muted); font-size: 13px; font-weight: 400; }
+#app .adb-screen .id-panel-plan-action { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; color: #0a84ff; font-size: 15px; font-weight: 500; }
+#app .adb-screen .id-panel-plan-action .ui-icon { width: 16px; height: 16px; }
+#app .adb-screen .id-panel-extra { display: grid; gap: 0; }
+#app .adb-screen .id-panel-extra > * { position: relative; margin: 0; }
+#app .adb-screen .id-panel-extra :is(a, button, summary) { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; padding: 12px 16px; border: 0; border-radius: 0; background: transparent !important; color: var(--text); text-align: left; text-decoration: none; font: inherit; font-size: 16px; font-weight: 400; line-height: 1.35; cursor: pointer; }
+#app .adb-screen .id-panel-download { color: #0a84ff !important; }
+#app .adb-screen .id-panel-extra .ui-icon { flex-shrink: 0; width: 18px; height: 18px; color: var(--muted); }
+#app .adb-screen .id-panel-download .ui-icon { color: #0a84ff; }
+#app .adb-screen .id-panel-code summary { list-style: none; }
+#app .adb-screen .id-panel-code summary::-webkit-details-marker { display: none; }
+#app .adb-screen .id-panel-code[open] summary .ui-icon { transform: rotate(90deg); }
+#app .adb-screen .id-panel-redeem { margin: 0; padding: 0 16px 14px; }
+#app .adb-screen .id-panel-redeem > div { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; }
+#app .adb-screen .id-panel-redeem input { flex: 1 1 160px; min-width: 0; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 10px; background: rgba(142,142,147,.12); font-size: 16px; }
+#app .adb-screen .id-panel-redeem button { width: auto; min-height: 44px; padding: 10px 12px; border-radius: 10px; color: #0a84ff; font-size: 14px; font-weight: 500; }
+#app .adb-screen .id-panel-error { padding: 0 16px 14px; color: #ff6961; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+html[data-theme="light"] #app .adb-screen .id-panel-error { color: #c42a24; }
+#app .adb-screen .id-panel-miniapp-note { padding: 6px 16px; font-size: 14px; }
+#app .adb-screen .id-panel-card :is(.field-control, .secondary-button, .ghost-button) { border: 0 !important; box-shadow: none !important; }
+#app .adb-screen :is(input, button, a, summary):focus-visible, .adb-profile-link:focus-visible { outline: 2px solid #0a84ff; outline-offset: -3px; }
+#app .adb-screen :is(.id-panel-plans button, .id-panel-extra a, .id-panel-extra button, .id-panel-code summary):active:not(:disabled) { background: rgba(142,142,147,.15) !important; }
+#app .adb-screen .id-panel-plans button:disabled { opacity: .5; cursor: wait; }
+@media(hover:hover) { #app .adb-screen :is(.id-panel-plans button, .id-panel-extra a, .id-panel-extra button, .id-panel-code summary):hover:not(:disabled) { background: rgba(142,142,147,.1) !important; } }
+@media(prefers-reduced-motion:reduce) { #app .adb-screen .id-panel-plans button { transition: none; } }
+.adb-features ul { padding-left: 20px; margin: 0 0 18px; }
+.adb-features li { margin: 0 0 12px; line-height: 1.5; }
+.adb-features p { margin: 0; line-height: 1.5; }
 
 /* v395: center the padded STANDOFF mark explicitly, without changing its scale. */
 #app .order-flow .selected-game-card .project-logo.project-blue {
