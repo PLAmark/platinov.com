@@ -2654,8 +2654,10 @@ async function purchaseIdPanel(plan, button) {
     const response = await apiRequest("/api/licenses/purchase", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ plan }) });
     const data = await response.json();
     if (!response.ok || !data.ok) throw new Error(data.error || "Не удалось создать оплату");
-    const payment = new URL(data.payment_url);
-    if (payment.protocol !== "https:" || payment.hostname !== "pay.platega.io" || payment.username || payment.password || (payment.port && payment.port !== "443")) throw new Error("Некорректная ссылка оплаты");
+    const rawPaymentUrl = typeof data.payment_url === "string" ? data.payment_url.trim() : "";
+    if (/[\\\x00-\x1f\x7f]/.test(rawPaymentUrl) || !/^https:\/\/(?:pay\.platega\.io|payment\.platega\.com)(?::443)?(?:[/?#]|$)/i.test(rawPaymentUrl)) throw new Error("Некорректная ссылка оплаты");
+    const payment = new URL(rawPaymentUrl);
+    if (payment.protocol !== "https:" || !["pay.platega.io", "payment.platega.com"].includes(payment.hostname) || payment.username || payment.password || (payment.port && payment.port !== "443")) throw new Error("Некорректная ссылка оплаты");
     window.location.assign(payment.href);
   } catch (error) { showToast(error.message); button.disabled = false; }
 }
