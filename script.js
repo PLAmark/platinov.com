@@ -2629,6 +2629,10 @@ function openAdbFeatures() {
       <div class="modal-head"><h2 id="adbFeaturesTitle">Возможности</h2><button class="close-button" type="button" data-close-modal aria-label="Закрыть">${icon("x")}</button></div>
       <ul><li>Просмотр Android ID, SSAID и сервисных ID из локального кэша.</li><li>Смена SSAID приложения и системного Android ID.</li><li>Резервная копия и восстановление ID.</li></ul>
       <p class="muted">Для изменений — root или root-модуль, для проверки доступа — интернет. Смена SSAID перезапускает Android.</p>
+      <section class="adb-recommendations" aria-labelledby="adbRecommendationsTitle">
+        <h3 id="adbRecommendationsTitle">Рекомендации</h3>
+        <ul><li>Рекомендуется использовать эмулятор с Android 8 или новее.</li><li>Обязательно сбрасывайте идентификаторы после каждой партии игровой валюты.</li><li>Крупные суммы советуем разделять между несколькими Android-эмуляторами.</li></ul>
+      </section>
     </section></div>`;
 }
 

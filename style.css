@@ -18695,6 +18695,10 @@ html[data-theme="light"] #app .adb-screen .id-panel-error { color: #c42a24; }
 .adb-features ul { padding-left: 20px; margin: 0 0 18px; }
 .adb-features li { margin: 0 0 12px; line-height: 1.5; }
 .adb-features p { margin: 0; line-height: 1.5; }
+.adb-recommendations { margin-top: 20px; }
+.adb-recommendations h3 { margin: 0 0 12px; font-size: 16px; line-height: 1.4; }
+.adb-recommendations ul { margin-bottom: 0; }
+.adb-recommendations li:last-child { margin-bottom: 0; }
 
 /* v395: center the padded STANDOFF mark explicitly, without changing its scale. */
 #app .order-flow .selected-game-card .project-logo.project-blue {
