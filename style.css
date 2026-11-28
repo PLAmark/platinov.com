@@ -18683,6 +18683,9 @@ html[data-theme="light"] #app .adb-screen :is(.id-panel-access, .id-panel-plans,
 #app .adb-screen .id-panel-error { padding: 0 16px 14px; color: #ff6961; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
 html[data-theme="light"] #app .adb-screen .id-panel-error { color: #c42a24; }
 #app .adb-screen .id-panel-miniapp-note { padding: 6px 16px; font-size: 14px; }
+#app .adb-screen .id-panel-open-site { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 12px 16px; border: 0; border-radius: 14px; background: #007aff; box-shadow: none; color: #fff !important; font: inherit; font-size: 16px; font-weight: 500; line-height: 1.4; text-decoration: none; cursor: pointer; }
+#app .adb-screen .id-panel-open-site .ui-icon { width: 18px; height: 18px; }
+#app .adb-screen .id-panel-open-site:active { background: #0066dc; }
 #app .adb-screen .id-panel-card :is(.field-control, .secondary-button, .ghost-button) { border: 0 !important; box-shadow: none !important; }
 #app .adb-screen :is(input, button, a, summary):focus-visible, .adb-profile-link:focus-visible { outline: 2px solid #0a84ff; outline-offset: -3px; }
 #app .adb-screen :is(.id-panel-plans button, .id-panel-extra a, .id-panel-extra button, .id-panel-code summary):active:not(:disabled) { background: rgba(142,142,147,.15) !important; }

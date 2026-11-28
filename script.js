@@ -5,6 +5,7 @@ const REVIEWS_API_BASE_URL = API_BASE_URL;
 let SUPPORT_URL = "https://t.me/PlatinovSupport";
 const TELEGRAM_AUTH_URL = "https://t.me/PlatinovBot?startapp=profile";
 const ADB_DOWNLOAD_URL = "https://t.me/PlatinovBot?start=adb_download";
+const ADB_WEBSITE_URL = "https://platinov.com/adb";
 let SELL_MANAGER_URL = SUPPORT_URL;
 let SELL_BOT_URL = "https://t.me/PlatinovSellBot";
 let REVIEWS_TELEGRAM_URL = "https://t.me/+TZeEFqDDYyhkOTEy";
@@ -2607,7 +2608,7 @@ function renderIdPanelCard() {
       ${idPanelError ? `<p class="id-panel-error" role="status">${escapeHTML(idPanelError)}</p>` : ""}
     </section>
     <section class="id-panel-purchase" aria-labelledby="idPanelPurchaseTitle"><h2 id="idPanelPurchaseTitle">${license?.active ? "Продление" : "Подписка"}</h2>
-      ${!miniApp ? `<div class="id-panel-plans"><button type="button" data-idp-plan="week" aria-label="${purchaseAction} доступ на 7 дней за 750 рублей"><span class="id-panel-plan-copy"><span>7 дней</span><strong>750 ₽</strong></span><span class="id-panel-plan-action">${purchaseAction} ${icon("chevron-right")}</span></button><button type="button" data-idp-plan="month" aria-label="${purchaseAction} доступ на 30 дней за 2000 рублей"><span class="id-panel-plan-copy"><span>30 дней</span><strong>2 000 ₽</strong></span><span class="id-panel-plan-action">${purchaseAction} ${icon("chevron-right")}</span></button></div><small class="muted">Без автопродления</small>` : `<p class="muted id-panel-miniapp-note">Покупка доступна на сайте.</p>`}
+      ${!miniApp ? `<div class="id-panel-plans"><button type="button" data-idp-plan="week" aria-label="${purchaseAction} доступ на 7 дней за 750 рублей"><span class="id-panel-plan-copy"><span>7 дней</span><strong>750 ₽</strong></span><span class="id-panel-plan-action">${purchaseAction} ${icon("chevron-right")}</span></button><button type="button" data-idp-plan="month" aria-label="${purchaseAction} доступ на 30 дней за 2000 рублей"><span class="id-panel-plan-copy"><span>30 дней</span><strong>2 000 ₽</strong></span><span class="id-panel-plan-action">${purchaseAction} ${icon("chevron-right")}</span></button></div><small class="muted">Без автопродления</small>` : `<p class="muted id-panel-miniapp-note">Покупка доступна на сайте.</p><a class="id-panel-open-site" href="${ADB_WEBSITE_URL}" target="_blank" rel="noopener noreferrer" data-adb-open-site><span>Открыть сайт</span>${icon("arrow-up-right")}</a>`}
     </section>
     <div class="id-panel-extra"><a class="ghost-button id-panel-download" href="${ADB_DOWNLOAD_URL}" target="_blank" rel="noopener noreferrer" data-adb-download><span>Скачать ADB</span>${icon("arrow-down")}</a><button type="button" class="ghost-button id-panel-features" data-adb-features><span>Возможности</span>${icon("chevron-right")}</button>
       <details class="id-panel-code"><summary><span>Активировать код</span>${icon("chevron-right")}</summary><form class="id-panel-redeem" id="idPanelRedeem"><div><input class="field-control" id="idPanelCode" name="code" maxlength="80" autocomplete="off" placeholder="Код активации" aria-label="Код активации" required><button type="submit" class="secondary-button">Активировать</button></div></form></details>
@@ -4058,6 +4059,14 @@ function startDelayedReactionClaim(url, button) {
 }
 
 document.addEventListener("click", (event) => {
+  if (event.target.closest("[data-adb-open-site]") && tg?.initData && typeof tg.openLink === "function") {
+    try {
+      tg.openLink(ADB_WEBSITE_URL, { try_instant_view: false });
+      event.preventDefault();
+    } catch { /* Keep the ordinary target=_blank link as a fallback. */ }
+    haptic();
+    return;
+  }
   if (event.target.closest("[data-adb-download]") && tg?.initData && typeof tg.openTelegramLink === "function") {
     event.preventDefault();
     tg.openTelegramLink(ADB_DOWNLOAD_URL);
